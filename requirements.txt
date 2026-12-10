@@ -1,0 +1,11 @@
+pdfplumber
+pandas
+openpyxl
+chromadb
+httpx
+pydantic-settings
+fastapi
+uvicorn
+python-multipart
+streamlit
+pytest
