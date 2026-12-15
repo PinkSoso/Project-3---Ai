@@ -55,3 +55,49 @@ def cite_son_projet(ligne):
 
 projets["Description cohérente"] = projets.apply(cite_son_projet, axis="columns")
 print(projets["Description cohérente"].value_counts())
+
+# 11. Transformer chaque projet en texte pour le RAG
+def formater_cout(valeur):
+    """Coût exact à 2 décimales, comme dans la source."""
+    if pd.isna(valeur):
+        return "non communiqué"
+    return f"{valeur:.2f} M€".replace(".", ",")
+
+def formater_duree(valeur):
+    """Durée en années et mois (5.0833 ans devient 5 ans et 1 mois)."""
+    if pd.isna(valeur):
+        return "non communiquée"
+    ans, mois = divmod(round(valeur * 12), 12)
+    if mois == 0:
+        return f"{ans} ans"
+    return f"{ans} ans et {mois} mois"
+
+def projet_en_texte(ligne):
+    domaine = ligne["Zone fonctionnelle"]
+    if domaine == "ND":
+        domaine = "non renseigné"
+        
+    texte = (
+        f"Projet numérique de l'État : {ligne['Nom du projet']}. "
+        f"Ministère porteur : {ligne['Ministère nom complet']} ({ligne['Ministère porteur']}). "
+        f"Domaine : {domaine}. "
+        f"Coût estimé : {formater_cout(ligne['Coût estimé'])}. "
+        f"Durée prévisionnelle : {formater_duree(ligne['Durée corrigée (ans)'])}. "
+        f"Projet interministériel : {ligne['Projet interministériel']}."
+    )
+    if ligne["Anomalie"]:
+        texte += f" Attention : {ligne['Anomalie']}."
+    return texte
+
+
+morceaux = []
+for numero, ligne in projets.iterrows():
+    morceaux.append({
+        "texte": projet_en_texte(ligne),
+        "source": "projets_numeriques.csv",
+        "ligne": numero + 1,
+        "type": "ligne_tableau",
+    })
+
+print("Nombre de fiches :", len(morceaux))
+print(morceaux[29])
