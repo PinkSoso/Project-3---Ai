@@ -19,14 +19,27 @@ def est_vrai_tableau(tableau, seuil=0.5):
     remplies = [c for c in cellules if c is not None and c.strip() != ""]
     return len(remplies) / len(cellules) >= seuil
 
+def part_texte_au_milieu(page):
+    """Proportion des caractères situés dans la bande verticale du milieu."""
+    milieu = page.width / 2
+    bande = page.crop((milieu - 5, 0, milieu + 5, page.height))
+    if len(page.chars) == 0:
+        return 0
+    return len(bande.chars) / len(page.chars)
+
+def est_deux_colonnes(page, seuil=0.02):
+    """Une page est en 2 colonnes si la bande du milieu est presque vide."""
+    return part_texte_au_milieu(page) < seuil
 
 def extraire_texte_colonnes(page):
-    """Lit la colonne de gauche puis celle de droite."""
+    """Lit les 2 colonnes séparément, ou la page entière si elle n'en a qu'une."""
+    if not est_deux_colonnes(page):
+        return page.extract_text(x_tolerance=2) or ""
     milieu = page.width / 2
     gauche = page.crop((0, 0, milieu, page.height))
     droite = page.crop((milieu, 0, page.width, page.height))
-    texte_gauche = gauche.extract_text() or ""
-    texte_droite = droite.extract_text() or ""
+    texte_gauche = gauche.extract_text(x_tolerance=2) or ""
+    texte_droite = droite.extract_text(x_tolerance=2) or ""
     return texte_gauche + "\n" + texte_droite
 
 
@@ -92,5 +105,8 @@ def extraire_pdf(chemin):
 
 
 if __name__ == "__main__":
-    resultat = extraire_pdf("data/raw/rapport_ia.pdf")
-    print("Morceaux :", len(resultat))
+    with pdfplumber.open("data/raw/rapport_ia.pdf") as pdf:
+        page = pdf.pages[29]
+        for tolerance in [3, 2, 1.5, 1]:
+            print(f"--- x_tolerance = {tolerance}")
+            print(page.extract_text(x_tolerance=tolerance)[:350])
