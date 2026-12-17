@@ -2,3 +2,6 @@
 __pycache__/
 .env
 data/chroma/
+data/raw/*.pdf
+data/raw/*.csv
+data/raw/*.xlsx
