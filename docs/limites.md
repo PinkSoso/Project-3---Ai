@@ -42,3 +42,41 @@ Fichier : `projets_numeriques.csv` (données des graphiques G1 à G9, DINUM). Ou
 ## Principe retenu
 
 On ne corrige jamais une donnée en silence : la valeur d'origine est conservée, la correction et sa justification sont visibles. Une information fausse (description décalée) est exclue plutôt que transmise au LLM, car le RAG la répéterait avec assurance.
+
+## Génération (qwen2.5:3b via Ollama)
+
+### Tests réalisés (3 questions)
+
+| Question | Réponse | Source citée | Résultat |
+|---|---|---|---|
+| Combien coûte le projet SIRHEN ? | 496,48 M€ | projets_numeriques.csv, ligne 40 | Correct, chiffre exact |
+| Combien coûte le crédit d'impôt recherche ? | 8 Md€ en 2025 | rapport_cdc.pdf, page 13 | Correct, année vérifiée dans le PDF |
+| Quel est le budget de la NASA ? (question piège) | Refus | aucune | Correct, pas d'invention |
+
+### Problème corrigé : sources affichées à tort
+
+Au départ, les 5 extraits récupérés étaient tous affichés comme sources, même quand le modèle
+ne les utilisait pas, y compris pour un refus. C'était trompeur pour un auditeur.
+Correction : seules les sources dont le numéro [n] apparaît dans la réponse sont affichées,
+avec leur numéro d'origine. Un refus n'affiche aucune source.
+
+### Performance matérielle
+
+- GPU NVIDIA MX250, 2 Go de VRAM : le modèle (2,5 Go en mémoire avec un contexte de 4096)
+  ne tient pas entièrement sur la carte. `ollama ps` indique 74 % CPU / 26 % GPU.
+- La durée dépend surtout de la quantité de texte à lire (le prompt), pas de la taille du contexte.
+
+| Nombre d'extraits (k) | SIRHEN | CIR | NASA |
+|---|---|---|---|
+| k = 5 | 100 s | 104 s | 112 s |
+| k = 3 | 55 s | 67 s | 68 s |
+
+Choix retenu : k = 3. Les réponses sont identiques et le temps baisse de 35 à 47 %.
+
+### Limites connues
+
+- Seulement 3 questions testées : une évaluation plus complète est prévue (étape 5).
+- Le refus est détecté par la phrase exacte : si le modèle la reformule, il ne serait pas
+  reconnu et des sources pourraient s'afficher.
+- Le respect des citations [n] dépend du modèle : un petit modèle peut parfois les oublier.
+- Sur un serveur avec un vrai GPU, les temps seraient de quelques secondes. Le code ne change pas.
