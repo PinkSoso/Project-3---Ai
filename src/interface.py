@@ -3,15 +3,21 @@ import streamlit as st
 
 API_URL = "http://127.0.0.1:8000"
 
-st.title("RAG Audit")
-st.caption("Questions sur des rapports publics de la Cour des comptes, avec sources citées.")
+DOCUMENTS = [
+    ("rapport_cdc.pdf", "Rapport de la Cour des comptes"),
+    ("rapport_ia.pdf", "Rapport sur la stratégie nationale en IA"),
+    ("projets_numeriques.csv", "47 grands projets numériques de l'État"),
+]
 
-try:
-    httpx.get(f"{API_URL}/health", timeout=5).raise_for_status()
-    st.success("API connectée")
-except httpx.HTTPError:
-    st.error("API injoignable : lance d'abord uvicorn.")
-    st.stop()
+EXEMPLES = [
+    "Combien coûte le projet SIRHEN ?",
+    "Combien coûte le crédit d'impôt recherche ?",
+    "Quelle est la durée du projet SI SAMU ?",
+    "Quel est le budget de la NASA ?",
+]
+
+# Doit être le tout premier appel Streamlit du script
+st.set_page_config(page_title="RAG Audit", page_icon="📑")
 
 
 def afficher(message):
@@ -23,15 +29,48 @@ def afficher(message):
                 st.write(s["extrait"])
 
 
-# NOUVEAU : la mémoire de la conversation, créée une seule fois
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# NOUVEAU : on réaffiche tout l'historique à chaque relance
+# ---------- Barre latérale ----------
+with st.sidebar:
+    st.header("RAG Audit")
+
+    try:
+        httpx.get(f"{API_URL}/health", timeout=5).raise_for_status()
+        st.caption("🟢 API connectée")
+        api_ok = True
+    except httpx.HTTPError:
+        st.error("API injoignable : lance d'abord uvicorn.")
+        api_ok = False
+
+    st.subheader("Documents indexés")
+    for fichier, description in DOCUMENTS:
+        st.markdown(f"**{fichier}**  \n{description}")
+
+    st.subheader("Exemples de questions")
+    exemple = None
+    for q in EXEMPLES:
+        if st.button(q):
+            exemple = q
+
+    st.divider()
+    if st.button("Effacer la conversation"):
+        st.session_state.messages = []
+
+    st.caption("Modèle : qwen2.5:3b · Recherche : bge-m3 + ChromaDB · 3 extraits")
+
+# ---------- Zone principale ----------
+st.title("Assistant d'analyse des rapports publics")
+st.caption("Chaque réponse cite ses sources : déplie-les pour vérifier l'extrait exact.")
+
+if not api_ok:
+    st.stop()
+
 for message in st.session_state.messages:
     afficher(message)
 
-question = st.chat_input("Pose ta question sur les documents")
+question = st.chat_input("Pose ta question sur les documents") or exemple
 
 if question:
     message_user = {"role": "user", "contenu": question}
