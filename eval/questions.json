@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Combien coûte le projet SIRHEN ?",
+    "sources_attendues": ["projets_numeriques.csv, ligne 40"],
+    "reponse_attendue": "496,48"
+  },
+  {
+    "question": "Combien coûte le projet DESTA ?",
+    "sources_attendues": ["projets_numeriques.csv, ligne 46"],
+    "reponse_attendue": "9,20"
+  },
+  {
+    "question": "Combien coûte le projet APPACH ?",
+    "sources_attendues": ["projets_numeriques.csv, ligne 1"],
+    "reponse_attendue": "8,20"
+  },
+  {
+    "question": "Quelle est la durée du projet SI SAMU ?",
+    "sources_attendues": ["projets_numeriques.csv, ligne 30"],
+    "reponse_attendue": "12 ans et 10 mois"
+  },
+  {
+    "question": "Combien coûte le crédit d'impôt recherche ?",
+    "sources_attendues": ["rapport_cdc.pdf, page 12", "rapport_cdc.pdf, page 13"],
+    "reponse_attendue": "8 Md€"
+  },
+  {
+    "question": "Quelle part des dépenses de R&D des entreprises l'État finance-t-il ?",
+    "sources_attendues": ["rapport_cdc.pdf, page 31"],
+    "reponse_attendue": "20 %"
+  },
+  {
+    "question": "Quel est le budget de la NASA ?",
+    "sources_attendues": [],
+    "reponse_attendue": null
+  },
+  {
+    "question": "Quel est le PIB de l'Allemagne ?",
+    "sources_attendues": [],
+    "reponse_attendue": null
+  }
+]
